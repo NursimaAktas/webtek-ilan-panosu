@@ -148,3 +148,13 @@ footer {
   border-radius: 8px;
   padding: 1.2rem;
 }
+
+.basvur {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--ana);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
