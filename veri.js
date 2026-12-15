@@ -1,4 +1,3 @@
-// veri.js: ilanları getirir. Sayfayla ilgili hiçbir şey bilmez.
 export async function ilanlariGetir(adres) {
   const yanit = await fetch(adres);
 

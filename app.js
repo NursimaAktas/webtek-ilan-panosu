@@ -1,7 +1,7 @@
+import { ilanlariGetir } from "./veri.js";
+
 // app.js: ilanlar.json dosyasını okur ve ilanları kart olarak sayfaya basar.
 // Sayfayı Live Server ile açın. file:// ile açılan sayfada fetch çalışmaz.
-
-import { ilanlariGetir } from "./veri.js";
 
 const ADRES = "ilanlar.json";
 const $ = (secici) => document.querySelector(secici);
@@ -9,9 +9,10 @@ const $ = (secici) => document.querySelector(secici);
 const ALAN_ADI = { "on-yuz": "Ön yüz", "arka-uc": "Arka uç", veri: "Veri", sistem: "Sistem" };
 
 let ilanlar = [];
+
 const ANAHTAR = "basvuracaklarim";
 
-// localStorage'dan listeyi okur. Bozuk ya da boşsa boş dizi döndürür.
+// localStorage'dan listeyi okur. Boş ya da bozuksa boş dizi döndürür.
 function listeyiOku() {
   try {
     const veri = JSON.parse(localStorage.getItem(ANAHTAR));
@@ -23,12 +24,10 @@ function listeyiOku() {
 
 let basvuracaklar = listeyiOku();
 
-// Listeyi localStorage'a yazar.
 function listeyiKaydet() {
   localStorage.setItem(ANAHTAR, JSON.stringify(basvuracaklar));
 }
 
-// Başlığın yanındaki sayacı günceller.
 function sayaciGuncelle() {
   $("#liste-sayisi").textContent = `Başvuracaklarım: ${basvuracaklar.length}`;
 }
@@ -58,7 +57,7 @@ function kart(ilan) {
   const aciklama = document.createElement("p");
   aciklama.textContent = ilan.aciklama;
 
-    const dugme = document.createElement("button");
+  const dugme = document.createElement("button");
   dugme.type = "button";
   dugme.className = "basvur";
   dugme.textContent = basvuracaklar.includes(ilan.id) ? "Listemden çıkar" : "Listeme ekle";
@@ -91,13 +90,9 @@ function filtrele() {
 async function baslat() {
   durum("yukleniyor", "İlanlar yükleniyor…");
   try {
-    const yanit = await fetch(ADRES);
+    ilanlar = await ilanlariGetir(ADRES);
 
-    if (!yanit.ok) throw new Error("Sunucu hatası: " + yanit.status);
-
-    ilanlar = await yanit.json();
-
-      filtrele();
+    filtrele();
   } catch (hata) {
     durum("hata", "İlanlar yüklenemedi: " + hata.message);
   }
@@ -106,6 +101,7 @@ async function baslat() {
 $("#alan").addEventListener("change", filtrele);
 $("#arama").addEventListener("input", filtrele);
 
+// Olay delegasyonu: tek dinleyici #ilanlar üzerinde.
 $("#ilanlar").addEventListener("click", (olay) => {
   const dugme = olay.target.closest(".basvur");
   if (!dugme) return;
@@ -124,14 +120,4 @@ $("#ilanlar").addEventListener("click", (olay) => {
 });
 
 sayaciGuncelle();
-
-async function baslat() {
-  durum("yukleniyor", "İlanlar yükleniyor…");
-  try {
-    ilanlar = await ilanlariGetir(ADRES);
-
-    filtrele();
-  } catch (hata) {
-    durum("hata", "İlanlar yüklenemedi: " + hata.message);
-  }
-}
+baslat();
